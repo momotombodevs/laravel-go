@@ -1,0 +1,17 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - nilerr
+    - revive
+    - sqlclosecheck
+  exclusions:
+    presets:
+      - std-error-handling
+formatters:
+  enable:
+    - gofumpt
+    - goimports

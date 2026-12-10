@@ -22,3 +22,4 @@ fmt:
 
 test-scripts:
 	@scripts/bump-version.test.sh
+	@scripts/release.test.sh

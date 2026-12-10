@@ -2,7 +2,7 @@
 
 En Go no hay un registro al que se suben los paquetes: una versión de un módulo es un tag de git. Cada paquete de este repo es un módulo propio en su carpeta (por ejemplo `zipstream/`), así que su tag lleva la carpeta delante: `zipstream/v0.1.0`. Cuando el tag existe en GitHub, `go get github.com/momotombodevs/laravel-go/zipstream@v0.1.0` funciona, y [pkg.go.dev](https://pkg.go.dev) muestra la documentación después de que el proxy de Go descarga esa versión.
 
-El workflow [`release.yml`](.github/workflows/release.yml) hace todo eso solo. Corre cuando el workflow `CI` termina bien en `main`, y por cada módulo cuya versión más nueva del `CHANGELOG.md` todavía no tiene tag:
+El script [`scripts/release.sh`](scripts/release.sh) hace todo eso, y el workflow [`release.yml`](.github/workflows/release.yml) lo corre solo cuando el workflow `CI` termina bien en `main`. Por cada módulo cuya versión más nueva del `CHANGELOG.md` todavía no tiene tag:
 
 1. crea el tag `<carpeta>/v<versión>` en el commit que pasó CI;
 2. crea un GitHub Release con la sección de esa versión del `CHANGELOG.md`;
@@ -42,7 +42,7 @@ Una versión publicada no se puede reemplazar: el proxy de Go guarda para siempr
 4. **Abre un PR** con el cambio. Cuando `CI` pase, haz merge a `main`.
 5. **Confirma la publicación.** En la pestaña Actions, el workflow `Release` dice qué tags creó. El tag y el release quedan en la página Releases del repo (`gh release list`), y la documentación aparece en `https://pkg.go.dev/github.com/momotombodevs/laravel-go/<carpeta>` unos minutos después.
 
-   Si una corrida crea algunos tags y falla en otros, vuelve a correr `Release` desde Actions (`Run workflow`): salta los tags que ya existen. No crees estos tags a mano.
+   Si una corrida crea algunos tags y falla en otros, vuelve a correr `Release` desde Actions (`Run workflow`), o `scripts/release.sh` desde tu máquina: termina lo que quedó pendiente. No crees estos tags a mano.
 
 ## Publicar un paquete nuevo
 
@@ -51,16 +51,26 @@ Es igual que una versión nueva, con dos cosas más:
 1. **Estructura:** el paquete va en su carpeta, con su `go.mod` (`module github.com/momotombodevs/laravel-go/<carpeta>`, la misma línea `go` y la misma versión de `go.laravel.com` que los demás), su `README.md`, `CHANGELOG.md` y `LICENSE.md`, y una fila en la tabla del `README.md` de la raíz. Las reglas están en [AGENTS.md](AGENTS.md).
 2. **Primera versión exacta:** `scripts/bump-version.sh <carpeta> 0.1.0`.
 
-## Publicar a mano (sin el workflow)
+## Publicar sin el workflow
 
-Solo si el workflow no está disponible. Desde la raíz del repo, con los cambios ya en `main`:
+Si GitHub Actions no corre (por ejemplo, sin minutos de Actions en la cuenta), publica desde tu máquina con el mismo script que usa el workflow. Necesitas `gh` con sesión iniciada (`gh auth login`) y permiso para crear tags en el repo.
 
-```shell
-git tag zipstream/v0.1.0
-git push origin zipstream/v0.1.0
-gh release create zipstream/v0.1.0 --title "zipstream v0.1.0" --notes "..."
-curl https://proxy.golang.org/github.com/momotombodevs/laravel-go/zipstream/@v/v0.1.0.info
-```
+1. Pon la versión, revisa con `make check` y haz merge a `main`, igual que arriba.
+2. Mira qué publicaría, sin crear nada:
+
+   ```shell
+   scripts/release.sh --dry-run
+   ```
+
+3. Publica:
+
+   ```shell
+   scripts/release.sh
+   ```
+
+   Por cada módulo con una versión nueva en su `CHANGELOG.md`, crea el tag en el último commit de `origin/main`, el GitHub Release, y le pide la versión al proxy de Go. Imprime el `go get` de cada versión publicada. Si falla a la mitad, vuelve a correrlo: termina lo que quedó pendiente y no repite lo ya hecho.
+
+El script se niega a correr si el repo es privado, porque el proxy de Go no podría descargar los módulos. No crees los tags con `git tag` a mano: el script lee la versión del `CHANGELOG.md`, así el tag, las notas y el código siempre coinciden.
 
 ## Retirar una versión
 

@@ -35,4 +35,4 @@ Test through the package's public API the way an application uses it: HTTP reque
 
 ## Releasing
 
-A module is released by tagging `<dir>/v<version>`. The `Release` workflow does it on `main`: for each module whose newest `CHANGELOG.md` version has no tag yet, it creates the tag and a GitHub release with that section, and asks the Go proxy to fetch it so pkg.go.dev lists it. `scripts/bump-version.sh <dir> <patch|minor|major|x.y.z>` turns `## Unreleased` into the new version. Never create release tags by hand. The steps, in Spanish, are in `PUBLICAR.md`.
+A module is released by tagging `<dir>/v<version>`. `scripts/release.sh` does it at a commit of `origin/main`: for each module whose newest `CHANGELOG.md` version has no tag yet, it pushes the tag, creates a GitHub release with that section, and asks the Go proxy to fetch it so pkg.go.dev lists it. The `Release` workflow runs it after CI passes on `main`; while Actions can't run, the user runs it locally. `scripts/bump-version.sh <dir> <patch|minor|major|x.y.z>` turns `## Unreleased` into the new version. Never create release tags by hand or with plain `git tag`. The steps, in Spanish, are in `PUBLICAR.md`.

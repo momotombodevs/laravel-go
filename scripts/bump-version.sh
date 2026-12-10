@@ -3,7 +3,7 @@
 #
 # Turns the `## Unreleased` section of <module>/CHANGELOG.md into
 # `## X.Y.Z - <today>`. The newest version in CHANGELOG.md is the module's
-# version: the Release workflow tags it `<module>/vX.Y.Z` once it reaches main.
+# version: scripts/release.sh tags it `<module>/vX.Y.Z` once it reaches main.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -66,4 +66,4 @@ cat "$tmp" > "$changelog"
 rm "$tmp"
 
 echo "$module: ${current:-unreleased} -> $next"
-echo "Next: run make check, commit, and merge into main. The Release workflow tags $module/v$next and creates its GitHub release."
+echo "Next: run make check, commit, and merge into main. The Release workflow, or scripts/release.sh, then tags $module/v$next and creates its GitHub release."
